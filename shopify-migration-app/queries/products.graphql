@@ -1,0 +1,218 @@
+# Products GraphQL Queries and Mutations
+# Reference file for Shopify Admin API product operations
+
+# ============================================
+# QUERIES
+# ============================================
+
+# Fetch products with all details including variants, images, and metafields
+query FetchProducts($first: Int!, $after: String) {
+  products(first: $first, after: $after) {
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        id
+        handle
+        title
+        descriptionHtml
+        vendor
+        productType
+        tags
+        status
+        options {
+          name
+          values
+        }
+        variants(first: 100) {
+          edges {
+            node {
+              id
+              title
+              sku
+              price
+              compareAtPrice
+              barcode
+              weight
+              weightUnit
+              inventoryQuantity
+              inventoryPolicy
+              taxable
+              taxCode
+              selectedOptions {
+                name
+                value
+              }
+              image {
+                url
+                altText
+              }
+            }
+          }
+        }
+        images(first: 100) {
+          edges {
+            node {
+              id
+              url
+              altText
+            }
+          }
+        }
+        metafields(first: 100) {
+          edges {
+            node {
+              id
+              namespace
+              key
+              value
+              type
+            }
+          }
+        }
+        seo {
+          title
+          description
+        }
+      }
+    }
+  }
+}
+
+# Find a product by handle
+query FindProductByHandle($handle: String!) {
+  productByHandle(handle: $handle) {
+    id
+    handle
+    title
+    status
+  }
+}
+
+# Get a single product by ID
+query GetProduct($id: ID!) {
+  product(id: $id) {
+    id
+    handle
+    title
+    descriptionHtml
+    status
+    variants(first: 100) {
+      edges {
+        node {
+          id
+          title
+          sku
+          price
+        }
+      }
+    }
+  }
+}
+
+# ============================================
+# MUTATIONS
+# ============================================
+
+# Create a new product with media
+mutation CreateProduct($input: ProductInput!, $media: [CreateMediaInput!]) {
+  productCreate(input: $input, media: $media) {
+    product {
+      id
+      handle
+      title
+      variants(first: 100) {
+        edges {
+          node {
+            id
+            title
+            sku
+          }
+        }
+      }
+      images(first: 100) {
+        edges {
+          node {
+            id
+            url
+          }
+        }
+      }
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+
+# Update an existing product
+mutation UpdateProduct($input: ProductInput!) {
+  productUpdate(input: $input) {
+    product {
+      id
+      handle
+      title
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+
+# Bulk update product variants
+mutation UpdateProductVariants($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
+  productVariantsBulkUpdate(productId: $productId, variants: $variants) {
+    productVariants {
+      id
+      title
+      sku
+      price
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+
+# ============================================
+# EXAMPLE INPUTS
+# ============================================
+
+# ProductInput example:
+# {
+#   "input": {
+#     "handle": "cool-tshirt",
+#     "title": "Cool T-Shirt",
+#     "descriptionHtml": "<p>A very cool t-shirt</p>",
+#     "vendor": "MyBrand",
+#     "productType": "Apparel",
+#     "tags": ["summer", "casual"],
+#     "status": "ACTIVE",
+#     "options": ["Size", "Color"],
+#     "variants": [
+#       {
+#         "price": "29.99",
+#         "sku": "COOL-TS-S-BLK",
+#         "options": ["Small", "Black"],
+#         "inventoryPolicy": "DENY",
+#         "taxable": true
+#       }
+#     ],
+#     "seo": {
+#       "title": "Cool T-Shirt - MyBrand",
+#       "description": "Shop our cool t-shirt collection"
+#     }
+#   },
+#   "media": [
+#     {
+#       "originalSource": "https://example.com/image.jpg",
+#       "alt": "Cool T-Shirt front view",
+#       "mediaContentType": "IMAGE"
+#     }
+#   ]
+# }

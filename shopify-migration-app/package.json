@@ -1,0 +1,15 @@
+{
+  "name": "shopify-migration-app",
+  "version": "1.0.0",
+  "description": "Migrate products between Shopify stores using GraphQL Admin API",
+  "main": "src/app.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "dotenv": "^16.3.1"
+  }
+}

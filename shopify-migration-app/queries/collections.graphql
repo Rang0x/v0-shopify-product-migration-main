@@ -1,0 +1,146 @@
+# Collections GraphQL Queries and Mutations
+# Reference file for Shopify Admin API collection operations
+
+# ============================================
+# QUERIES
+# ============================================
+
+# Fetch collections with pagination
+query FetchCollections($first: Int!, $after: String) {
+  collections(first: $first, after: $after) {
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        id
+        handle
+        title
+        descriptionHtml
+        sortOrder
+        image {
+          url
+          altText
+        }
+        seo {
+          title
+          description
+        }
+        ruleSet {
+          appliedDisjunctively
+          rules {
+            column
+            relation
+            condition
+          }
+        }
+      }
+    }
+  }
+}
+
+# Find a collection by handle
+query FindCollectionByHandle($handle: String!) {
+  collectionByHandle(handle: $handle) {
+    id
+    handle
+    title
+  }
+}
+
+# Get products in a collection
+query GetCollectionProducts($id: ID!, $first: Int!, $after: String) {
+  collection(id: $id) {
+    products(first: $first, after: $after) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
+      edges {
+        node {
+          id
+          handle
+          title
+        }
+      }
+    }
+  }
+}
+
+# ============================================
+# MUTATIONS
+# ============================================
+
+# Create a new collection
+mutation CreateCollection($input: CollectionInput!) {
+  collectionCreate(input: $input) {
+    collection {
+      id
+      handle
+      title
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+
+# Update an existing collection
+mutation UpdateCollection($input: CollectionInput!) {
+  collectionUpdate(input: $input) {
+    collection {
+      id
+      handle
+      title
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+
+# Add products to a collection
+mutation AddProductsToCollection($id: ID!, $productIds: [ID!]!) {
+  collectionAddProducts(id: $id, productIds: $productIds) {
+    collection {
+      id
+      title
+      productsCount
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+
+# ============================================
+# EXAMPLE INPUTS
+# ============================================
+
+# CollectionInput example:
+# {
+#   "input": {
+#     "handle": "summer-sale",
+#     "title": "Summer Sale",
+#     "descriptionHtml": "<p>Hot deals for summer!</p>",
+#     "seo": {
+#       "title": "Summer Sale Collection",
+#       "description": "Shop our summer sale items"
+#     },
+#     "sortOrder": "BEST_SELLING",
+#     "ruleSet": {
+#       "appliedDisjunctively": false,
+#       "rules": [
+#         {
+#           "column": "TAG",
+#           "relation": "EQUALS",
+#           "condition": "summer"
+#         }
+#       ]
+#     }
+#   }
+# }

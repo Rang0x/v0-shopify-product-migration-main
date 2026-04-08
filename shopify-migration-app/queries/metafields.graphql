@@ -1,0 +1,227 @@
+# Metafields GraphQL Queries and Mutations
+# Reference file for Shopify Admin API metafield operations
+
+# ============================================
+# QUERIES
+# ============================================
+
+# Fetch metafield definitions for a specific owner type
+query FetchMetafieldDefinitions($ownerType: MetafieldOwnerType!, $first: Int!, $after: String) {
+  metafieldDefinitions(ownerType: $ownerType, first: $first, after: $after) {
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        id
+        namespace
+        key
+        name
+        description
+        type {
+          name
+        }
+        validations {
+          name
+          type
+          value
+        }
+        ownerType
+        pinnedPosition
+      }
+    }
+  }
+}
+
+# Find a specific metafield definition
+query FindMetafieldDefinition($ownerType: MetafieldOwnerType!, $namespace: String!, $key: String!) {
+  metafieldDefinitions(ownerType: $ownerType, first: 1, namespace: $namespace, key: $key) {
+    edges {
+      node {
+        id
+        namespace
+        key
+        name
+        type {
+          name
+        }
+      }
+    }
+  }
+}
+
+# Get metafields for a specific product
+query GetProductMetafields($id: ID!, $first: Int!) {
+  product(id: $id) {
+    id
+    metafields(first: $first) {
+      edges {
+        node {
+          id
+          namespace
+          key
+          value
+          type
+          description
+        }
+      }
+    }
+  }
+}
+
+# ============================================
+# MUTATIONS
+# ============================================
+
+# Create a metafield definition
+mutation CreateMetafieldDefinition($definition: MetafieldDefinitionInput!) {
+  metafieldDefinitionCreate(definition: $definition) {
+    createdDefinition {
+      id
+      namespace
+      key
+      name
+      type {
+        name
+      }
+    }
+    userErrors {
+      field
+      message
+      code
+    }
+  }
+}
+
+# Update a metafield definition
+mutation UpdateMetafieldDefinition($definition: MetafieldDefinitionUpdateInput!) {
+  metafieldDefinitionUpdate(definition: $definition) {
+    updatedDefinition {
+      id
+      namespace
+      key
+      name
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+
+# Set metafield values on resources
+mutation SetMetafields($metafields: [MetafieldsSetInput!]!) {
+  metafieldsSet(metafields: $metafields) {
+    metafields {
+      id
+      namespace
+      key
+      value
+      type
+    }
+    userErrors {
+      field
+      message
+      code
+    }
+  }
+}
+
+# Delete metafields
+mutation DeleteMetafields($metafields: [MetafieldIdentifierInput!]!) {
+  metafieldsDelete(metafields: $metafields) {
+    deletedMetafields {
+      ownerId
+      namespace
+      key
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+
+# ============================================
+# OWNER TYPES
+# ============================================
+# Available MetafieldOwnerType values:
+# - PRODUCT
+# - PRODUCTVARIANT
+# - COLLECTION
+# - CUSTOMER
+# - ORDER
+# - SHOP
+# - DRAFTORDER
+# - ARTICLE
+# - BLOG
+# - PAGE
+# - COMPANY
+# - COMPANYLOCATION
+
+# ============================================
+# METAFIELD TYPES
+# ============================================
+# Common metafield types:
+# - single_line_text_field
+# - multi_line_text_field
+# - number_integer
+# - number_decimal
+# - boolean
+# - date
+# - date_time
+# - json
+# - color
+# - weight
+# - dimension
+# - volume
+# - url
+# - money
+# - rating
+# - product_reference
+# - collection_reference
+# - variant_reference
+# - page_reference
+# - file_reference
+# - list.single_line_text_field
+# - list.number_integer
+
+# ============================================
+# EXAMPLE INPUTS
+# ============================================
+
+# MetafieldDefinitionInput example:
+# {
+#   "definition": {
+#     "namespace": "custom",
+#     "key": "warranty_years",
+#     "name": "Warranty Years",
+#     "description": "Number of years the product is covered",
+#     "type": "number_integer",
+#     "ownerType": "PRODUCT",
+#     "validations": [
+#       {
+#         "name": "min",
+#         "value": "0"
+#       },
+#       {
+#         "name": "max",
+#         "value": "10"
+#       }
+#     ]
+#   }
+# }
+
+# MetafieldsSetInput example:
+# {
+#   "metafields": [
+#     {
+#       "ownerId": "gid://shopify/Product/123",
+#       "namespace": "custom",
+#       "key": "warranty_years",
+#       "value": "5",
+#       "type": "number_integer"
+#     }
+#   ]
+# }

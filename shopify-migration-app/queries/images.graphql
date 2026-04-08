@@ -1,0 +1,186 @@
+# Images GraphQL Queries and Mutations
+# Reference file for Shopify Admin API image/media operations
+
+# ============================================
+# QUERIES
+# ============================================
+
+# Get product images
+query GetProductImages($id: ID!, $first: Int!) {
+  product(id: $id) {
+    id
+    images(first: $first) {
+      edges {
+        node {
+          id
+          url
+          altText
+          width
+          height
+        }
+      }
+    }
+    media(first: $first) {
+      edges {
+        node {
+          id
+          alt
+          mediaContentType
+          ... on MediaImage {
+            image {
+              url
+              width
+              height
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+# Get files from the store
+query GetFiles($first: Int!, $after: String) {
+  files(first: $first, after: $after) {
+    pageInfo {
+      hasNextPage
+      endCursor
+    }
+    edges {
+      node {
+        id
+        alt
+        ... on MediaImage {
+          image {
+            url
+          }
+        }
+      }
+    }
+  }
+}
+
+# ============================================
+# MUTATIONS
+# ============================================
+
+# Stage uploads - get presigned URLs for uploading files
+mutation StageUpload($input: [StagedUploadInput!]!) {
+  stagedUploadsCreate(input: $input) {
+    stagedTargets {
+      url
+      resourceUrl
+      parameters {
+        name
+        value
+      }
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+
+# Create files from staged uploads
+mutation CreateFile($files: [FileCreateInput!]!) {
+  fileCreate(files: $files) {
+    files {
+      id
+      alt
+      ... on MediaImage {
+        image {
+          url
+        }
+      }
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+
+# Add media to an existing product
+mutation ProductCreateMedia($productId: ID!, $media: [CreateMediaInput!]!) {
+  productCreateMedia(productId: $productId, media: $media) {
+    media {
+      id
+      alt
+      mediaContentType
+      ... on MediaImage {
+        image {
+          url
+        }
+      }
+    }
+    mediaUserErrors {
+      field
+      message
+    }
+  }
+}
+
+# Update product media (e.g., change alt text)
+mutation ProductUpdateMedia($productId: ID!, $media: [UpdateMediaInput!]!) {
+  productUpdateMedia(productId: $productId, media: $media) {
+    media {
+      id
+      alt
+    }
+    mediaUserErrors {
+      field
+      message
+    }
+  }
+}
+
+# Delete product media
+mutation ProductDeleteMedia($productId: ID!, $mediaIds: [ID!]!) {
+  productDeleteMedia(productId: $productId, mediaIds: $mediaIds) {
+    deletedMediaIds
+    mediaUserErrors {
+      field
+      message
+    }
+  }
+}
+
+# ============================================
+# EXAMPLE INPUTS
+# ============================================
+
+# StagedUploadInput example:
+# {
+#   "input": [
+#     {
+#       "filename": "product-image.jpg",
+#       "mimeType": "image/jpeg",
+#       "httpMethod": "POST",
+#       "resource": "IMAGE"
+#     }
+#   ]
+# }
+
+# CreateMediaInput example:
+# {
+#   "productId": "gid://shopify/Product/123",
+#   "media": [
+#     {
+#       "originalSource": "https://cdn.shopify.com/staged/image.jpg",
+#       "alt": "Product front view",
+#       "mediaContentType": "IMAGE"
+#     }
+#   ]
+# }
+
+# FileCreateInput example:
+# {
+#   "files": [
+#     {
+#       "originalSource": "https://cdn.shopify.com/staged/image.jpg",
+#       "alt": "Product image",
+#       "contentType": "IMAGE"
+#     }
+#   ]
+# }
